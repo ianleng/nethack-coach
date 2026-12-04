@@ -98,17 +98,10 @@ It splits the current tab to the left (80 cells when the window is wide, 50%
 otherwise), launches NetHack there, and leaves OpenCode on the right. It does
 not rename the tab, so the OpenCode title stays intact.
 
-Pane navigation is handled by WezTerm, so it works even while OpenCode is
-focused:
-
-| Key | Action |
-| --- | ------ |
-| `Alt+h` / `Alt+l` | focus the left / right pane |
-| `Alt+j` / `Alt+k` | focus the pane below / above |
-| `Ctrl+\` | cycle panes (with two panes: toggle game ↔ OpenCode) |
-
-On macOS, `Alt` is `Option`; if the IME eats it, use the default
-`Ctrl+Shift+Arrow` pane bindings instead.
+Pane navigation uses WezTerm's built-in `Ctrl+Shift+Arrow` bindings, which work
+even while OpenCode is focused. Do not bind `Alt+hjkl` or `Ctrl+\` at the
+WezTerm level: they belong to Nvim (window navigation and leaving terminal
+mode), and a WezTerm binding would swallow them before Nvim sees them.
 
 ## CLI
 

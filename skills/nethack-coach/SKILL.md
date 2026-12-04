@@ -72,9 +72,10 @@ python nhcoach.py layout
 It splits the current tab to the left and launches the game there; the tab
 title is not changed. Do not run it twice in the same tab.
 
-Tell the human these WezTerm keys work even while OpenCode is focused:
-`Alt+h`/`Alt+l` focus left/right, `Alt+j`/`Alt+k` focus down/up, and `Ctrl+\`
-cycles panes (toggle in a two-pane layout).
+Tell the human pane navigation uses WezTerm's built-in `Ctrl+Shift+Arrow`
+bindings, which work even while OpenCode is focused. `Alt+hjkl` and `Ctrl+\`
+are left to Nvim (window navigation and leaving terminal mode), so they are
+not bound at the WezTerm level.
 
 ## Watch mode (proactive)
 
