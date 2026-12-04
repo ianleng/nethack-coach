@@ -7,6 +7,11 @@
 --
 -- The game itself runs on Windows and macOS; the only OS-specific piece is
 -- which Python and NetHack binary nhcoach.py should use.
+--
+-- Pane keys (Nvim-like):
+--   Alt+h / Alt+l   focus the pane left / right
+--   Alt+j / Alt+k   focus the pane down / up
+--   Ctrl+\          cycle panes (with two panes: toggle game <-> OpenCode)
 
 local wezterm = require 'wezterm'
 
@@ -17,20 +22,28 @@ return function(config)
   local script = root .. sep .. 'skills' .. sep .. 'nethack-coach' .. sep .. 'nhcoach.py'
   local python = is_windows and 'python.exe' or 'python3'
 
-  config.keys = config.keys or {}
-  for _, binding in ipairs(config.keys) do
-    if binding.key == 'F5' and (binding.mods == 'NONE' or binding.mods == nil) then
-      wezterm.log_warn('nethack-coach: F5 is already bound; not adding launch key')
-      return
+  local function add_key(key, mods, action, label)
+    config.keys = config.keys or {}
+    for _, binding in ipairs(config.keys) do
+      local binding_mods = binding.mods or 'NONE'
+      if binding.key == key and binding_mods == mods then
+        wezterm.log_warn(
+          'nethack-coach: ' .. label .. ' (' .. mods .. '+' .. key .. ') is already bound; not overriding'
+        )
+        return
+      end
     end
+    table.insert(config.keys, { key = key, mods = mods, action = action })
   end
 
-  table.insert(config.keys, {
-    key = 'F5',
-    mods = 'NONE',
-    action = wezterm.action.SpawnCommandInNewTab {
-      cwd = wezterm.home_dir,
-      args = { python, script, 'run' },
-    },
-  })
+  add_key('F5', 'NONE', wezterm.action.SpawnCommandInNewTab {
+    cwd = wezterm.home_dir,
+    args = { python, script, 'run' },
+  }, 'launch')
+
+  add_key('h', 'ALT', wezterm.action.ActivatePaneDirection 'Left', 'pane left')
+  add_key('l', 'ALT', wezterm.action.ActivatePaneDirection 'Right', 'pane right')
+  add_key('j', 'ALT', wezterm.action.ActivatePaneDirection 'Down', 'pane down')
+  add_key('k', 'ALT', wezterm.action.ActivatePaneDirection 'Up', 'pane up')
+  add_key('\\', 'CTRL', wezterm.action.ActivatePaneDirection 'Next', 'pane toggle')
 end
