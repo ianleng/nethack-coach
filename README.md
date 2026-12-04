@@ -85,12 +85,26 @@ you mention NetHack or ask for coaching.
 
 The coach prints advice in OpenCode, not inside the game window.
 
+## Side-by-side layout
+
+If you want the Nvim-style arrangement — NetHack on the left, OpenCode on the
+right — ask the coach, or run this from the OpenCode pane:
+
+```bash
+python nhcoach.py layout
+```
+
+It splits the current tab to the left (80 cells when the window is wide, 50%
+otherwise), launches NetHack there, and leaves OpenCode on the right. It does
+not rename the tab, so the OpenCode title stays intact.
+
 ## CLI
 
 ```text
 python nhcoach.py doctor
 python nhcoach.py look
 python nhcoach.py status
+python nhcoach.py layout
 python nhcoach.py watch --interval 2
 python nhcoach.py send "i"
 python nhcoach.py snapshot

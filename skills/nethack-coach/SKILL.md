@@ -60,6 +60,18 @@ When `watch` reports `EVENT: death` (or the human dies):
 3. Add a row to the death log in `progress.md`.
 4. Ask whether to start a new run; do not start it for them.
 
+## Side-by-side layout
+
+If the human wants NetHack on the left and OpenCode on the right, run this
+from the current (OpenCode) pane:
+
+```text
+python nhcoach.py layout
+```
+
+It splits the current tab to the left and launches the game there; the tab
+title is not changed. Do not run it twice in the same tab.
+
 ## Watch mode (proactive)
 
 To watch while the human plays, run this in the background:

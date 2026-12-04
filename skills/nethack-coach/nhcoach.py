@@ -392,16 +392,17 @@ def doctor() -> int:
     return 0 if ok else 1
 
 
-def run_game() -> int:
+def run_game(set_tab_title: bool = True) -> int:
     """Launch NetHack in this WezTerm pane and hold on exit."""
     executable = find_nethack_binary()
     pane_id = os.environ.get("WEZTERM_PANE")
     if pane_id:
         write_pane_id(pane_id)
-        try:
-            run_wezterm(["set-tab-title", "--pane-id", str(pane_id), "NetHack"])
-        except CoachError:
-            pass
+        if set_tab_title:
+            try:
+                run_wezterm(["set-tab-title", "--pane-id", str(pane_id), "NetHack"])
+            except CoachError:
+                pass
 
     cwd = str(Path(executable).parent) if sys.platform.startswith("win") else None
     try:
@@ -414,6 +415,39 @@ def run_game() -> int:
         input()
     except (EOFError, KeyboardInterrupt):
         pass
+    return 0
+
+
+def layout() -> int:
+    """Split the current WezTerm pane: NetHack left, OpenCode right."""
+    current = os.environ.get("WEZTERM_PANE")
+    if not current:
+        raise CoachError("layout must run inside a WezTerm pane")
+
+    cols = 0
+    for pane in list_panes():
+        if str(pane.get("pane_id")) == str(current):
+            cols = int(pane.get("size", {}).get("cols", 0) or 0)
+            break
+
+    args = ["split-pane", "--pane-id", str(current), "--left"]
+    if cols >= 160:
+        args += ["--cells", "80"]
+    else:
+        args += ["--percent", "50"]
+    script = Path(__file__).resolve()
+    args += [
+        "--cwd",
+        str(script.parent),
+        "--",
+        sys.executable,
+        str(script),
+        "run",
+        "--no-tab-title",
+    ]
+    output = run_wezterm(args)
+    new_pane = output.strip().splitlines()[-1] if output.strip() else "?"
+    print(f"left pane {new_pane}: NetHack | right pane: OpenCode")
     return 0
 
 
@@ -447,7 +481,16 @@ def build_parser() -> argparse.ArgumentParser:
     snapshot.add_argument("--pane-id")
 
     sub.add_parser("doctor", help="check Python, WezTerm and NetHack")
-    sub.add_parser("run", help="launch NetHack in the current pane")
+    run = sub.add_parser("run", help="launch NetHack in the current pane")
+    run.add_argument(
+        "--no-tab-title",
+        action="store_true",
+        help="do not rename the whole tab (used when splitting)",
+    )
+    sub.add_parser(
+        "layout",
+        help="split the current pane: NetHack left, OpenCode right",
+    )
     return parser
 
 
@@ -455,7 +498,10 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "run":
-            return run_game()
+            return run_game(set_tab_title=not args.no_tab_title)
+
+        if args.command == "layout":
+            return layout()
 
         if args.command == "doctor":
             return doctor()

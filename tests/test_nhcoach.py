@@ -253,6 +253,42 @@ class RunGameTests(unittest.TestCase):
         call.assert_called_once()
         self.assertEqual(call.call_args.args[0][0], "/exe/nethack.exe")
 
+    def test_can_skip_tab_title_for_a_split(self):
+        with mock.patch.object(nhcoach, "find_nethack_binary", return_value="/exe/nethack.exe"):
+            with mock.patch.object(nhcoach, "write_pane_id"):
+                with mock.patch.object(nhcoach, "run_wezterm") as run:
+                    with mock.patch.object(nhcoach.subprocess, "call", return_value=0):
+                        with mock.patch("builtins.input", return_value=""):
+                            with mock.patch.dict(os.environ, {"WEZTERM_PANE": "11"}):
+                                nhcoach.run_game(set_tab_title=False)
+        run.assert_not_called()
+
+
+class LayoutTests(unittest.TestCase):
+    def test_layout_splits_left_with_80_cells_on_wide_pane(self):
+        panes = [{"pane_id": 7, "size": {"cols": 287}}]
+        with mock.patch.dict(os.environ, {"WEZTERM_PANE": "7"}):
+            with mock.patch.object(nhcoach, "list_panes", return_value=panes):
+                with mock.patch.object(nhcoach, "run_wezterm", return_value="12") as run:
+                    code = nhcoach.main(["layout"])
+        self.assertEqual(code, 0)
+        args = run.call_args.args[0]
+        self.assertIn("split-pane", args)
+        self.assertIn("--left", args)
+        self.assertIn("--cells", args)
+        self.assertIn("run", args)
+        self.assertIn("--no-tab-title", args)
+
+    def test_layout_uses_percent_on_narrow_pane(self):
+        panes = [{"pane_id": 7, "size": {"cols": 120}}]
+        with mock.patch.dict(os.environ, {"WEZTERM_PANE": "7"}):
+            with mock.patch.object(nhcoach, "list_panes", return_value=panes):
+                with mock.patch.object(nhcoach, "run_wezterm", return_value="12") as run:
+                    nhcoach.main(["layout"])
+        args = run.call_args.args[0]
+        self.assertIn("--percent", args)
+        self.assertNotIn("--cells", args)
+
 
 class CliTests(unittest.TestCase):
     def run_cli(self, argv):
