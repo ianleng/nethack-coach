@@ -298,7 +298,15 @@ def detect_events(screen: str, state: Optional[dict]) -> tuple[list[str], dict]:
         previous = state.get("location")
         if previous is not None and location != previous:
             events.append("new_level")
+        elif (
+            previous is None
+            and state.get("seen_screen")
+            and not state.get("had_game")
+        ):
+            events.append("game_started")
         state["location"] = location
+        state["had_game"] = True
+    state["seen_screen"] = True
     state["dlvl"] = status["dlvl"]
     state["tutorial"] = status["tutorial"]
 

@@ -81,6 +81,19 @@ class DetectEventTests(unittest.TestCase):
         events, _ = nhcoach.detect_events(second, state)
         self.assertIn("new_level", events)
 
+    def test_detects_game_started_after_character_selection(self):
+        selection = "Pick a role or profession\nWho are you? Leng\n"
+        game = "Leng the Valkyrie  Dlvl:1 HP:16(16) Pw:0 AC:7\n"
+        events, state = nhcoach.detect_events(selection, None)
+        self.assertNotIn("game_started", events)
+        events, _ = nhcoach.detect_events(game, state)
+        self.assertIn("game_started", events)
+
+    def test_midgame_first_screen_is_not_game_started(self):
+        game = "Leng the Valkyrie  Dlvl:1 HP:16(16) Pw:0 AC:7\n"
+        events, _ = nhcoach.detect_events(game, None)
+        self.assertNotIn("game_started", events)
+
 
 def pane(pid, title, cwd="/home/me", active=False):
     return {"pane_id": pid, "title": title, "cwd": cwd, "is_active": active}
