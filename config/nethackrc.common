@@ -1,0 +1,7 @@
+# Shared NetHack 5.0 options for Windows and macOS.
+# `windowtype` must be the first option: force the tty port on both
+# platforms so WezTerm shows (and nhcoach reads) the same screen layout.
+OPTIONS=windowtype:tty
+OPTIONS=number_pad:0
+OPTIONS=showexp,showscore,time,standout,hilite_pet
+OPTIONS=autopickup
